@@ -84,8 +84,10 @@ def main():
     parser.add_argument(
         '--csv', type=str, required=True, help='CSV file containing members\' email addresses and their user attributes to be updated. Column names are case sensitive. Required column: Email, Optional columns: First Name,Last Name,New Email,Member Type, isArchived')
     parser.add_argument(
-        '--abort_on_update_fail', type=str, required=False, help='should script abort and not try to update the next member when an attempted update fails for the current member? [enable]'
-    )
+        '--abort_on_update_fail', type=str, required=False, help='should script abort and not try to update the next member when an attempted update fails for the current member? [enable]')
+    parser.add_argument(
+        '--dry_run', type=str, required=False, help='Enable dry-run mode (no API call): [enable]')
+    
 
     args = parser.parse_args()
     client = SigmaClient(args.env, args.cloud, args.client_id, args.client_secret)
@@ -182,7 +184,12 @@ def main():
                 payload['isArchived'] = member_isArchived
 
             try:
-                update_member_response = update_member(client, member_id, payload)
+                if args.dry_run == "enable":
+                    print(f"[DRY-RUN] Would update member: {member_email}")
+                    print(f"Payload: {payload}")
+                    print("###")
+                else:
+                    update_member_response = update_member(client, member_id, payload)
             except Exception as e:
                 print(f"\u2717 UPDATE FAILURE!")
                 print(f"Member email: {member_email}")
